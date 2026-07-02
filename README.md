@@ -1,18 +1,18 @@
 # Smart Home Web UI
 
-Open web interface for the [smart-home core](../core) server. Plain HTML/CSS/JS — no build step, no npm.
+Open web interface for the [sh-device-hub](../sh-device-hub) server. Plain HTML/CSS/JS — no build step, no npm.
 
-The UI is served by the Rust core as static files from `web/public/`.
+The UI is served by the Rust core as static files from `sh-web-ui/public/`.
 
 ## Requirements
 
-- [smart-home core](../core) running on the same machine or network
+- [sh-device-hub](../sh-device-hub) running on the same machine or network
 - Modern browser (Chrome, Safari, Firefox, mobile)
 
 ## Project layout
 
 ```
-web/
+sh-web-ui/
 └── public/
     ├── index.html    # page structure, scenario editor dialog
     ├── app.js        # devices, WebSocket, controls
@@ -25,16 +25,16 @@ web/
 The UI is **not** a standalone server. Start the core — it serves these files automatically:
 
 ```bash
-cd ../core
+cd ../sh-device-hub
 cargo run
 ```
 
-Default web root: `../web/public` (relative to `core/`).
+Default web root: `../sh-web-ui/public` (relative to `sh-device-hub/`).
 
 Custom path:
 
 ```bash
-WEB_DIR=/opt/smart-home/web/public ./target/release/smart-home-core
+WEB_DIR=/opt/smart-home/sh-web-ui/public ./target/release/smart-home-core
 ```
 
 Open **http://\<server-ip\>:8080** from a phone or browser on the local network.
@@ -46,7 +46,7 @@ All settings are controlled by the core server, not the web app itself.
 | Core variable | Default | Effect on UI |
 |---------------|---------|--------------|
 | `HTTP_PORT` | `8080` | URL port |
-| `WEB_DIR` | `../web/public` | Which files are served |
+| `WEB_DIR` | `../sh-web-ui/public` | Which files are served |
 
 The UI connects to the same host automatically:
 
@@ -107,23 +107,23 @@ const ws = new WebSocket(`ws://${location.host}/ws`);
 
 Methods used: `devices.list`, `devices.setName`, `device.command`, `actions.*`.
 
-Full API reference: [core/README.md](../core/README.md#api).
+Full API reference: [sh-device-hub/README.md](../sh-device-hub/README.md#api).
 
 ## Deploy to another machine
 
-Copy the `web/public/` folder together with the core binary:
+Copy the `sh-web-ui/public/` folder together with the core binary:
 
 ```
 /opt/smart-home/
-├── core/target/release/smart-home-core
-├── web/public/          ← this directory
+├── sh-device-hub/target/release/smart-home-core
+├── sh-web-ui/public/
 └── data/
 ```
 
 Start core with:
 
 ```bash
-WEB_DIR=/opt/smart-home/web/public \
+WEB_DIR=/opt/smart-home/sh-web-ui/public \
 DATA_DIR=/opt/smart-home/data \
 ./smart-home-core
 ```
@@ -162,11 +162,11 @@ Use browser DevTools → Network / Console for RPC and WebSocket debugging.
 2. Open UI in browser — header shows **Live · connected**
 3. Devices appear within a few seconds if ESP modules report to the server UDP port
 
-If the page loads but shows no devices, check that ESP devices send status to the core UDP port (`3000` by default). See [core/README.md](../core/README.md#device-setup).
+If the page loads but shows no devices, check that ESP devices send status to the core UDP port (`3000` by default). See [sh-device-hub/README.md](../sh-device-hub/README.md#device-setup).
 
 ## Related
 
-- [core](../core) — Rust server, API, scenario engine
-- [dht](../dht) — temperature/humidity sensor firmware
-- [pwm](../pwm) — dimmer firmware
-- [hrr](../hrr) — presence sensor firmware
+- [sh-device-hub](../sh-device-hub) — Rust server, API, scenario engine
+- [sh-dht-11](../sh-dht-11) — temperature/humidity sensor firmware
+- [sh-pwm-01](../sh-pwm-01) — dimmer firmware
+- [sh-hrr-01](../sh-hrr-01) — presence sensor firmware
