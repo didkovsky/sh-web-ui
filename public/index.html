@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Smart Home</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="header">
+    <h1>Smart Home</h1>
+    <p class="subtitle" id="connection-status">Connecting…</p>
+  </header>
+
+  <main id="app" class="app">
+    <p class="loading">Loading devices…</p>
+  </main>
+
+  <section id="actions-section" class="section app">
+    <div class="section-head">
+      <h2 class="section-title">Сценарии</h2>
+      <button type="button" id="scenario-create-btn" class="primary">+ Новый сценарий</button>
+    </div>
+    <div id="actions-list" class="actions-list">
+      <p class="empty">Загрузка сценариев…</p>
+    </div>
+    <h3 class="section-subtitle">Активность</h3>
+    <div id="action-log" class="action-log">
+      <p class="empty">Пока нет событий.</p>
+    </div>
+  </section>
+
+  <dialog id="scenario-dialog" class="scenario-dialog">
+    <form id="scenario-form">
+      <div class="dialog-head">
+        <h2 id="scenario-dialog-title">Сценарий</h2>
+        <button type="button" id="scenario-json-toggle" class="ghost">JSON</button>
+      </div>
+
+      <textarea id="scenario-json" class="scenario-json" hidden rows="16" spellcheck="false"></textarea>
+
+      <div id="scenario-form-fields" class="scenario-form">
+        <label class="field">
+          <span>ID</span>
+          <input id="scenario-id" type="text" required pattern="[a-zA-Z0-9_-]+" />
+        </label>
+        <label class="field">
+          <span>Название</span>
+          <input id="scenario-name" type="text" required />
+        </label>
+        <label class="field checkbox-field">
+          <input id="scenario-enabled" type="checkbox" checked />
+          <span>Включён</span>
+        </label>
+
+        <h3 class="form-section-title">Триггер</h3>
+        <label class="field">
+          <span>Тип</span>
+          <select id="scenario-trigger-type">
+            <option value="field_change">Изменение поля</option>
+            <option value="device_online">Устройство online</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Устройство</span>
+          <select id="scenario-trigger-device"></select>
+        </label>
+        <label class="field" id="scenario-trigger-field-block">
+          <span>Поле</span>
+          <select id="scenario-trigger-field"></select>
+        </label>
+        <label class="field" id="scenario-trigger-edge-block">
+          <span>Изменение</span>
+          <select id="scenario-trigger-edge">
+            <option value="any">Любое</option>
+            <option value="false_to_true">Стало true</option>
+            <option value="true_to_false">Стало false</option>
+          </select>
+        </label>
+
+        <h3 class="form-section-title">Дополнительные условия <span class="optional">(необязательно)</span></h3>
+        <div id="scenario-conditions" class="conditions-list"></div>
+        <button type="button" id="scenario-add-condition" class="ghost">+ Условие</button>
+
+        <h3 class="form-section-title">Действие</h3>
+        <label class="field">
+          <span>Устройство</span>
+          <select id="scenario-then-device"></select>
+        </label>
+        <label class="field">
+          <span>Команда</span>
+          <select id="scenario-then-command">
+            <option value="setLevel">setLevel (яркость)</option>
+            <option value="restart">restart</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Яркость (0–255)</span>
+          <input id="scenario-then-level" type="number" min="0" max="255" value="200" />
+        </label>
+
+        <div class="field-row">
+          <label class="field">
+            <span>Cooldown (мс)</span>
+            <input id="scenario-cooldown" type="number" min="0" step="1000" placeholder="30000" />
+          </label>
+          <label class="field">
+            <span>Debounce (мс)</span>
+            <input id="scenario-debounce" type="number" min="0" step="100" placeholder="0" />
+          </label>
+        </div>
+      </div>
+
+      <div class="dialog-actions">
+        <button type="button" id="scenario-cancel-btn">Отмена</button>
+        <button type="submit" class="primary">Сохранить</button>
+      </div>
+    </form>
+  </dialog>
+
+  <template id="device-card-template">
+    <article class="device-card">
+      <div class="device-head">
+        <div class="device-title-block">
+          <div class="device-title-row">
+            <h2 class="device-title"></h2>
+            <button type="button" class="rename-btn" title="Rename">✎</button>
+          </div>
+          <p class="device-subtitle"></p>
+          <p class="device-meta"></p>
+        </div>
+        <span class="status-badge"></span>
+      </div>
+
+      <div class="device-controls"></div>
+      <div class="device-actions"></div>
+    </article>
+  </template>
+
+  <script src="/scenarios.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
